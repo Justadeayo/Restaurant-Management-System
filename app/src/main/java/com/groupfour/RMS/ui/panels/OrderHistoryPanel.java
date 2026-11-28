@@ -153,7 +153,26 @@ public class OrderHistoryPanel extends JPanel {
                 JOptionPane.showMessageDialog(dialog, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
-        panel.add(nextButton, BorderLayout.SOUTH);
+        JPanel actions = new JPanel(new GridLayout(0, 1, 0, 8));
+        actions.add(nextButton);
+        if (order.canBeCancelled()) {
+            JButton cancelButton = Theme.dangerButton("Cancel order (before payment)");
+            cancelButton.addActionListener(e -> {
+                String reason = JOptionPane.showInputDialog(dialog, "Reason for cancelling this order:");
+                if (reason == null || reason.isBlank()) {
+                    return;
+                }
+                try {
+                    orderService.cancelOrder(order.getId(), reason, authService.getCurrentUser());
+                    dialog.dispose();
+                    loadOrders();
+                } catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(dialog, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+            actions.add(cancelButton);
+        }
+        panel.add(actions, BorderLayout.SOUTH);
         return panel;
     }
 

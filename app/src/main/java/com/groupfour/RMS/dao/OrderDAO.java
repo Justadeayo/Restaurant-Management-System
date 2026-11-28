@@ -210,6 +210,23 @@ public class OrderDAO {
     }
     
     // Changes status only if the order is still in the status we expect.
+    public boolean cancelOrder(int orderId, Order.OrderStatus from, String reason) {
+        String sql = "UPDATE orders SET status = 'CANCELLED', cancel_reason = ?, cancelled_at = NOW() WHERE id = ? AND status = ?";
+
+        try (Connection conn = DBConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, reason);
+            stmt.setInt(2, orderId);
+            stmt.setString(3, from.name());
+
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public boolean changeStatus(int orderId, Order.OrderStatus from, Order.OrderStatus to) {
         String sql = "UPDATE orders SET status = ?, completed_at = IF(? = 'COMPLETED', NOW(), completed_at) WHERE id = ? AND status = ?";
 

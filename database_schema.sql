@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS orders (
     status ENUM('PLACED', 'SENT_TO_KITCHEN', 'READY', 'OUT_FOR_DELIVERY', 'PAID', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'PLACED',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP NULL,
+    cancel_reason VARCHAR(255) NULL,
+    cancelled_at TIMESTAMP NULL,
     FOREIGN KEY (cashier_id) REFERENCES users(id),
     FOREIGN KEY (customer_id) REFERENCES users(id)
 );

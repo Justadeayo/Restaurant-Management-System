@@ -176,6 +176,7 @@ public class WebController {
         model.addAttribute("lines", orderDAO.getOrderItems(id));
         model.addAttribute("paid", paymentDAO.hasSuccessfulPayment(id));
         model.addAttribute("canPay", order.canBePaid());
+        model.addAttribute("canCancel", order.canBeCancelled());
         model.addAttribute("next", order.nextStatus());
         model.addAttribute("nextLabel", order.nextActionLabel());
         model.addAttribute("steps", order.progressSteps());
@@ -193,6 +194,24 @@ public class WebController {
         }
         try {
             orderService.advanceStatus(id, user);
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/orders/" + id;
+    }
+
+    @PostMapping("/orders/{id}/cancel")
+    String cancel(@PathVariable int id,
+                  @RequestParam(required = false) String reason,
+                  HttpSession session,
+                  RedirectAttributes redirect) {
+        User user = currentUser(session);
+        if (user == null) {
+            return "redirect:/login";
+        }
+        try {
+            orderService.cancelOrder(id, reason, user);
+            redirect.addFlashAttribute("message", "Order cancelled.");
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }

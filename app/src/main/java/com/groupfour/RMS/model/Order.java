@@ -117,6 +117,12 @@ public class Order {
 
     // True when the order can be paid right now: a table order that is ready,
     // or a remote order whose rider has arrived.
+    public boolean canBeCancelled() {
+        return status == OrderStatus.PLACED
+            || status == OrderStatus.SENT_TO_KITCHEN
+            || status == OrderStatus.READY;
+    }
+
     public boolean canBePaid() {
         return (orderType == OrderType.TABLE && status == OrderStatus.READY)
             || (orderType == OrderType.REMOTE && status == OrderStatus.OUT_FOR_DELIVERY);

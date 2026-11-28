@@ -132,6 +132,29 @@ public class OrderService {
         }
     }
 
+    public void cancelOrder(int orderId, String reason, User user) {
+        if (!user.isManager() && !user.isCashier()) {
+            throw new IllegalArgumentException("Only the manager or a cashier can cancel an order");
+        }
+        String clean = reason == null ? "" : reason.trim();
+        if (clean.isEmpty()) {
+            throw new IllegalArgumentException("Give a reason for cancelling the order");
+        }
+        if (clean.length() > 255) {
+            throw new IllegalArgumentException("The reason must be 255 characters or fewer");
+        }
+        Order order = orderDAO.getOrderById(orderId);
+        if (order == null) {
+            throw new IllegalArgumentException("Order not found");
+        }
+        if (!order.canBeCancelled()) {
+            throw new IllegalArgumentException("Only unpaid orders that have not left for delivery can be cancelled");
+        }
+        if (!orderDAO.cancelOrder(orderId, order.getStatus(), clean)) {
+            throw new IllegalArgumentException("This order was changed by someone else. Refresh and try again.");
+        }
+    }
+
     public boolean processPayment(int orderId, Payment.PaymentMethod method, User processedBy) {
         if (!processedBy.isManager() && !processedBy.isCashier()) {
             throw new IllegalArgumentException("Only staff can record payments");

@@ -69,6 +69,11 @@
         <button class="btn btn-primary btn-lg w-100" th:text="${nextLabel}"></button>
       </form>
       <p class="text-muted" th:if="${next == null}">No more steps for this order.</p>
+      <form method="post" th:action="@{/orders/{id}/cancel(id=${order.id})}" th:if="${canCancel}" class="mt-4">
+        <label class="form-label" for="reason">Cancel this order (before payment)</label>
+        <input class="form-control mb-2" id="reason" name="reason" maxlength="255" required placeholder="Reason, for example: customer changed mind">
+        <button class="btn btn-outline-danger w-100">Cancel order</button>
+      </form>
     </div>
 
     <div class="tab-pane fade" id="tab-payment" role="tabpanel">
