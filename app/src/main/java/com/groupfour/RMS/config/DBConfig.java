@@ -22,6 +22,14 @@ public class DBConfig {
     }
 
     private static void loadProperties() {
+        // Tests can point at a separate database with environment variables instead of config.properties.
+        String testUrl = System.getenv("RMS_TEST_DB_URL");
+        if (testUrl != null) {
+            url = testUrl;
+            username = System.getenv("RMS_TEST_DB_USER");
+            password = System.getenv("RMS_TEST_DB_PASSWORD");
+            return;
+        }
         Properties props = new Properties();
         Path configPath = Paths.get(System.getProperty("user.dir"))
                 .getParent()
