@@ -26,17 +26,7 @@ These are the 19 test cases from Section 11.2 of the project document. Each one 
 
 ## Running the automated cases
 
-1. Create an empty MySQL database and apply `database_schema.sql`, then the migrations in order (`003`, `004`, `005`).
-2. Export the connection details and run the tests:
-
-```
-export RMS_TEST_DB_URL="jdbc:mysql://localhost:3306/rms_test"
-export RMS_TEST_DB_USER="rms"
-export RMS_TEST_DB_PASSWORD="..."
-gradle test
-```
-
-Without `RMS_TEST_DB_URL`, the database cases are skipped and only the unit cases run.
+See [TESTING.md](TESTING.md) for the full steps on Linux, Termux and Windows. Briefly: create an `rms_test` database from `database_schema.sql` (with the name replaced, as the guide explains), set `RMS_TEST_DB_URL`, `RMS_TEST_DB_USER` and `RMS_TEST_DB_PASSWORD`, then run `./gradlew test`.
 
 ## Manual cases
 
