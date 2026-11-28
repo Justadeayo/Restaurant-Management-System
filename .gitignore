@@ -20,3 +20,11 @@ nbactions*.xml
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Secrets and keys
+.env
+*.env
+config.local.properties
+*.pem
+*.key
+*.p12

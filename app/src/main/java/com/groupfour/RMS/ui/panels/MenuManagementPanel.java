@@ -113,6 +113,10 @@ public class MenuManagementPanel extends JPanel {
                 item.setLowStockThreshold(Integer.parseInt(thresholdField.getText()));
                 item.setAvailable(availableBox.isSelected());
                 
+                if (menuItemDAO.nameTaken(item.getName(), 0)) {
+                    JOptionPane.showMessageDialog(dialog, "A menu item with this name already exists.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
                 if (menuItemDAO.addMenuItem(item)) {
                     JOptionPane.showMessageDialog(dialog, "Menu item added successfully!");
                     dialog.dispose();

@@ -42,6 +42,10 @@ public class MenuController {
             redirect.addFlashAttribute("error", problem);
             return "redirect:/manager/menu";
         }
+        if (menuItemDAO.nameTaken(name, 0)) {
+            redirect.addFlashAttribute("error", "An item with this name already exists.");
+            return "redirect:/manager/menu";
+        }
         MenuItem item = new MenuItem(0, name.trim(), category.trim(), price, stock, threshold, true, null);
         if (menuItemDAO.addMenuItem(item)) {
             redirect.addFlashAttribute("message", "Item added.");

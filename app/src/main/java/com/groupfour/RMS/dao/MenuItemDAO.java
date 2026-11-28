@@ -44,7 +44,27 @@ public class MenuItemDAO {
         return menuItems;
     }
     
+    public boolean nameTaken(String name, int excludeId) {
+        String sql = "SELECT COUNT(*) FROM menu_items WHERE LOWER(name) = LOWER(?) AND id <> ?";
+
+        try (Connection conn = DBConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, name.trim());
+            stmt.setInt(2, excludeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return true;
+    }
+
     public boolean addMenuItem(MenuItem item) {
+        if (nameTaken(item.getName(), 0)) {
+            return false;
+        }
         String sql = "INSERT INTO menu_items (name, category, price, stock_quantity, low_stock_threshold, available) VALUES (?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = DBConfig.getConnection();
@@ -65,6 +85,9 @@ public class MenuItemDAO {
     }
     
     public boolean updateMenuItem(MenuItem item) {
+        if (nameTaken(item.getName(), item.getId())) {
+            return false;
+        }
         String sql = "UPDATE menu_items SET name = ?, category = ?, price = ?, stock_quantity = ?, low_stock_threshold = ?, available = ? WHERE id = ?";
         
         try (Connection conn = DBConfig.getConnection();
