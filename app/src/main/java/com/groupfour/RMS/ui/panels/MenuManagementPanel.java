@@ -45,7 +45,7 @@ public class MenuManagementPanel extends JPanel {
             }
         };
         menuTable = new JTable(tableModel);
-        Theme.styleTable(menuTable);
+        Theme.styleTable(menuTable, String.join(" ", columns));
         JScrollPane scrollPane = new JScrollPane(menuTable);
         Theme.styleScrollPane(scrollPane);
         add(scrollPane, BorderLayout.CENTER);

@@ -44,7 +44,7 @@ public class OrderHistoryPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         orderTable = new JTable(tableModel);
-        Theme.styleTable(orderTable);
+        Theme.styleTable(orderTable, "Total (₦)");
         JScrollPane scrollPane = new JScrollPane(orderTable);
         Theme.styleScrollPane(scrollPane);
         add(scrollPane, BorderLayout.CENTER);
@@ -118,7 +118,7 @@ public class OrderHistoryPanel extends JPanel {
 
         JTextArea area = new JTextArea(text.toString());
         area.setEditable(false);
-        area.setFont(Theme.font(Font.PLAIN, 14));
+        area.setFont(Theme.fontFor(text.toString(), Font.PLAIN, 14));
         area.setMargin(new Insets(12, 12, 12, 12));
         return new JScrollPane(area);
     }

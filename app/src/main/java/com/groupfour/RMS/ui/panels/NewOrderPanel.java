@@ -98,7 +98,7 @@ public class NewOrderPanel extends JPanel {
         
         JPanel orderBottomPanel = new JPanel(new BorderLayout());
         totalLabel = new JLabel("Total: ₦0.00");
-        totalLabel.setFont(Theme.font(Font.BOLD, 17));
+        totalLabel.setFont(Theme.fontFor("Total: ₦0.00", Font.BOLD, 17));
         totalLabel.setForeground(Theme.PRIMARY);
         totalLabel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         orderBottomPanel.add(totalLabel, BorderLayout.WEST);

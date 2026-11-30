@@ -77,7 +77,7 @@ public class DashboardPanel extends JPanel {
     private JPanel statCard(String label, JLabel value) {
         JPanel card = Theme.card(new BorderLayout());
         JLabel title = new JLabel(label);
-        title.setFont(Theme.SUBTITLE);
+        title.setFont(Theme.fontFor(label, Theme.SUBTITLE));
         title.setForeground(Theme.TEXT_MUTED);
         value.setFont(Theme.TITLE);
         value.setForeground(Theme.TEXT);
