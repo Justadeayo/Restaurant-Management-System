@@ -60,6 +60,12 @@ CREATE TABLE IF NOT EXISTS order_items (
     CONSTRAINT chk_quantity CHECK (quantity > 0)
 );
 
+-- Dining tables shown on the Tables screen
+CREATE TABLE IF NOT EXISTS dining_tables (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    table_number VARCHAR(20) NOT NULL UNIQUE
+);
+
 -- Payments table
 CREATE TABLE IF NOT EXISTS payments (
     id INT AUTO_INCREMENT PRIMARY KEY,

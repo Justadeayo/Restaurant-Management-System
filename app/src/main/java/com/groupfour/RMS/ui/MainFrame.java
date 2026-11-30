@@ -51,10 +51,12 @@ public class MainFrame extends JFrame {
             addScreen("Menu Management", new MenuManagementPanel());
             addScreen("Inventory", new InventoryPanel(authService));
             addScreen("Orders", new OrderHistoryPanel(authService));
+            addScreen("Tables", new TablesPanel(authService));
             addScreen("Reports", new ReportsPanel());
             addScreen("User Management", new UserManagementPanel(authService));
         } else if (authService.isCashier()) {
             addScreen("New Order", new NewOrderPanel(authService));
+            addScreen("Tables", new TablesPanel(authService));
             addScreen("Order History", new OrderHistoryPanel(authService));
         } else if (authService.isKitchen()) {
             addScreen("Kitchen", new KitchenPanel(authService));
