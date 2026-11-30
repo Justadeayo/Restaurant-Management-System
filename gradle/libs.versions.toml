@@ -4,7 +4,10 @@
 [versions]
 junit-jupiter = "6.0.1"
 flatlaf = "3.6.1"
+jsvg = "2.0.0"
 
 [libraries]
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 flatlaf = { module = "com.formdev:flatlaf", version.ref = "flatlaf" }
+flatlaf-extras = { module = "com.formdev:flatlaf-extras", version.ref = "flatlaf" }
+jsvg = { module = "com.github.weisj:jsvg", version.ref = "jsvg" }
