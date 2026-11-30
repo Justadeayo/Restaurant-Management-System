@@ -110,12 +110,15 @@ public final class Theme {
         UIManager.put("TabbedPane.tabHeight", 38);
         UIManager.put("TabbedPane.showTabSeparators", true);
 
-        UIManager.put("MenuBar.background", PRIMARY);
-        UIManager.put("MenuBar.foreground", TEXT_ON_DARK);
-        UIManager.put("Menu.background", PRIMARY);
-        UIManager.put("Menu.foreground", TEXT_ON_DARK);
+        // FlatLaf paints top-level JMenu text with the JMenuBar foreground,
+        // so the bar itself must be styled (setting the JMenu is ignored).
+        UIManager.put("MenuBar.background", SURFACE);
+        UIManager.put("MenuBar.foreground", Color.BLACK);
+        UIManager.put("Menu.background", SURFACE);
+        UIManager.put("Menu.foreground", TEXT);
         UIManager.put("Menu.selectionBackground", PRIMARY_LIGHT);
         UIManager.put("Menu.selectionForeground", Color.WHITE);
+        UIManager.put("MenuItem.background", SURFACE);
         UIManager.put("MenuItem.foreground", TEXT);
 
         UIManager.put("ScrollBar.width", 12);

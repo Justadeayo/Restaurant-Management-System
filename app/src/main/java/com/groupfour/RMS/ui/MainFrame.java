@@ -85,9 +85,11 @@ public class MainFrame extends JFrame {
 
     private void buildMenuBar() {
         JMenuBar menuBar = new JMenuBar();
+        // FlatLaf renders top-level menu text with the menu bar's foreground.
+        menuBar.setBackground(Theme.SURFACE);
+        menuBar.setForeground(Color.BLACK);
 
         JMenu accountMenu = new JMenu("Account");
-        accountMenu.setForeground(Color.BLACK);
         accountMenu.setFont(Theme.font(Font.PLAIN, 13));
 
         JMenuItem logoutItem = new JMenuItem("Logout");
@@ -98,7 +100,6 @@ public class MainFrame extends JFrame {
         menuBar.add(accountMenu);
 
         JMenu helpMenu = new JMenu("Help");
-        helpMenu.setForeground(Color.BLACK);
         helpMenu.setFont(Theme.font(Font.PLAIN, 13));
 
         JMenuItem aboutItem = new JMenuItem("About RMS");
