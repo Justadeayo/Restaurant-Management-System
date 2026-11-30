@@ -6,6 +6,7 @@ import com.groupfour.RMS.model.OrderStep;
 import com.groupfour.RMS.model.User;
 import com.groupfour.RMS.service.AuthService;
 import com.groupfour.RMS.service.OrderService;
+import com.groupfour.RMS.ui.theme.AppIcons;
 import com.groupfour.RMS.ui.theme.Theme;
 
 import javax.swing.*;
@@ -70,7 +71,7 @@ public class MyOrdersPanel extends JPanel {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm");
         for (Order order : orders) {
             String placed = order.getCreatedAt() == null ? "" : order.getCreatedAt().format(fmt);
-            String status = order.getStatus() == Order.OrderStatus.COMPLETED ? "Completed" : "• Order pending";
+            String status = order.getStatus() == Order.OrderStatus.COMPLETED ? "Completed" : "Order pending";
             model.addRow(new Object[]{"#" + order.getId(), placed, status, String.format("%.2f", order.getTotalAmount())});
         }
     }
@@ -97,21 +98,23 @@ public class MyOrdersPanel extends JPanel {
         content.setBorder(new EmptyBorder(16, 16, 16, 16));
         content.setBackground(Theme.SURFACE);
 
-        JLabel badge = new JLabel(order.getStatus() == Order.OrderStatus.COMPLETED ? "✔  Completed" : "•  Order pending");
+        boolean completed = order.getStatus() == Order.OrderStatus.COMPLETED;
+        JLabel badge = new JLabel(completed ? "Completed" : "Order pending",
+                completed ? AppIcons.CHECK : AppIcons.CLOCK, SwingConstants.LEFT);
         badge.setFont(Theme.BODY_BOLD);
-        badge.setForeground(order.getStatus() == Order.OrderStatus.COMPLETED ? Theme.SUCCESS : Theme.WARNING);
+        badge.setForeground(completed ? Theme.SUCCESS : Theme.WARNING);
         content.add(badge, BorderLayout.NORTH);
 
         JPanel steps = new JPanel();
         steps.setLayout(new BoxLayout(steps, BoxLayout.Y_AXIS));
         steps.setOpaque(false);
         for (OrderStep step : order.progressSteps()) {
-            String mark = switch (step.getState()) {
-                case "done" -> "✔";
-                case "current" -> "●";
-                default -> "○";
+            Icon mark = switch (step.getState()) {
+                case "done" -> AppIcons.CHECK_SMALL;
+                case "current" -> AppIcons.CIRCLE_DOT;
+                default -> AppIcons.CIRCLE;
             };
-            JLabel line = new JLabel(mark + "   " + step.getLabel());
+            JLabel line = new JLabel(step.getLabel(), mark, SwingConstants.LEFT);
             line.setFont("todo".equals(step.getState()) ? Theme.BODY : Theme.BODY_BOLD);
             line.setForeground("done".equals(step.getState()) ? Theme.SUCCESS
                     : "current".equals(step.getState()) ? Theme.WARNING : Theme.TEXT_MUTED);

@@ -1,6 +1,7 @@
 package com.groupfour.RMS.ui;
 
 import com.groupfour.RMS.service.AuthService;
+import com.groupfour.RMS.ui.theme.AppIcons;
 import com.groupfour.RMS.ui.theme.ImageResources;
 import com.groupfour.RMS.ui.theme.Theme;
 
@@ -55,7 +56,7 @@ public class LoginFrame extends JFrame {
         ImageIcon logoImage = ImageResources.logo(96);
         JLabel logo = logoImage != null
                 ? new JLabel(logoImage)
-                : new JLabel("\uD83C\uDF7D"); // fork & knife, until a logo is added
+                : new JLabel(AppIcons.UTENSILS_LOGIN); // until a logo image is added
         logo.setFont(Theme.font(Font.PLAIN, 54));
         logo.setForeground(Theme.ACCENT);
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
