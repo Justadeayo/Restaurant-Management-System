@@ -5,6 +5,12 @@ import com.groupfour.RMS.ui.theme.Theme;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.nio.charset.StandardCharsets;
+import java.io.Writer;
+import java.io.OutputStreamWriter;
+import java.io.IOException;
+import java.io.FileOutputStream;
+import java.io.File;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.*;
@@ -46,6 +52,9 @@ public class ReportsPanel extends JPanel {
         generateButton = Theme.primaryButton("Generate Report");
         generateButton.addActionListener(e -> generateReport());
         filterPanel.add(generateButton);
+        JButton exportButton = Theme.successButton("Export CSV");
+        exportButton.addActionListener(e -> exportCsv());
+        filterPanel.add(exportButton);
 
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(Theme.BG);
@@ -204,5 +213,50 @@ public class ReportsPanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Error generating report: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             e.printStackTrace();
         }
+    }
+
+    private void exportCsv() {
+        if (tableModel.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Generate a report first, then export it.", "Export", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save report as CSV");
+        chooser.setSelectedFile(new File("sales-report-" + LocalDate.now() + ".csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File file = chooser.getSelectedFile();
+        if (!file.getName().toLowerCase().endsWith(".csv")) {
+            file = new File(file.getParentFile(), file.getName() + ".csv");
+        }
+        try (Writer out = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+            StringBuilder line = new StringBuilder();
+            for (int c = 0; c < tableModel.getColumnCount(); c++) {
+                if (c > 0) line.append(',');
+                line.append(csvCell(tableModel.getColumnName(c)));
+            }
+            out.write(line.append('\n').toString());
+            for (int r = 0; r < tableModel.getRowCount(); r++) {
+                line.setLength(0);
+                for (int c = 0; c < tableModel.getColumnCount(); c++) {
+                    if (c > 0) line.append(',');
+                    Object value = tableModel.getValueAt(r, c);
+                    line.append(csvCell(value == null ? "" : value.toString()));
+                }
+                out.write(line.append('\n').toString());
+            }
+            JOptionPane.showMessageDialog(this, "Report saved to " + file.getAbsolutePath(), "Export", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Could not save the file: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // Quotes a value when it contains a comma, quote or line break, doubling any quotes inside it.
+    private static String csvCell(String text) {
+        if (text.contains(",") || text.contains("\"") || text.contains("\n") || text.contains("\r")) {
+            return "\"" + text.replace("\"", "\"\"") + "\"";
+        }
+        return text;
     }
 }
