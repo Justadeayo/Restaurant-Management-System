@@ -87,13 +87,23 @@ public class MainFrame extends JFrame {
         JMenuBar menuBar = new JMenuBar();
 
         JMenu accountMenu = new JMenu("Account");
+        accountMenu.setForeground(Color.BLACK);
+        accountMenu.setFont(Theme.font(Font.PLAIN, 13));
+
         JMenuItem logoutItem = new JMenuItem("Logout");
+        logoutItem.setForeground(Color.BLACK);
+        logoutItem.setFont(Theme.font(Font.PLAIN, 13));
         logoutItem.addActionListener(e -> logout());
         accountMenu.add(logoutItem);
         menuBar.add(accountMenu);
 
         JMenu helpMenu = new JMenu("Help");
+        helpMenu.setForeground(Color.BLACK);
+        helpMenu.setFont(Theme.font(Font.PLAIN, 13));
+
         JMenuItem aboutItem = new JMenuItem("About RMS");
+        aboutItem.setForeground(Color.BLACK);
+        aboutItem.setFont(Theme.font(Font.PLAIN, 13));
         aboutItem.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Restaurant Management System\nAcademic project — payments are simulated.",
                 "About", JOptionPane.INFORMATION_MESSAGE));
