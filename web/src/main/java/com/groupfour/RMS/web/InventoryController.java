@@ -2,6 +2,7 @@ package com.groupfour.RMS.web;
 
 import com.groupfour.RMS.dao.MenuItemDAO;
 import com.groupfour.RMS.model.MenuItem;
+import com.groupfour.RMS.model.User;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,7 +31,8 @@ public class InventoryController {
                   @RequestParam String action,
                   HttpSession session,
                   RedirectAttributes redirect) {
-        if (Sessions.manager(session) == null) {
+        User manager = Sessions.manager(session);
+        if (manager == null) {
             return "redirect:/login";
         }
         if (quantity <= 0) {
@@ -47,7 +49,8 @@ public class InventoryController {
             return "redirect:/manager/inventory";
         }
         int change = "remove".equals(action) ? -quantity : quantity;
-        if (menuItemDAO.updateStock(id, change)) {
+        String reason = "remove".equals(action) ? "CORRECTION" : "RESTOCK";
+        if (menuItemDAO.adjustStock(id, change, reason, manager.getId())) {
             redirect.addFlashAttribute("message", "Stock updated for " + item.getName() + ".");
         } else {
             redirect.addFlashAttribute("error", "Stock cannot go below 0 for " + item.getName() + ".");
