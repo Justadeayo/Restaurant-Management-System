@@ -108,6 +108,76 @@ public class MenuItemDAO {
         return false;
     }
     
+    /**
+     * Changes stock and writes the audit row in one transaction, so a stock change
+     * is never recorded without its movement, or the other way round.
+     * reason must be RESTOCK or CORRECTION for manual adjustments.
+     */
+    public boolean adjustStock(int menuItemId, int quantityChange, String reason, int userId) {
+        String updateSql = "UPDATE menu_items SET stock_quantity = stock_quantity + ? WHERE id = ? AND stock_quantity + ? >= 0";
+        String auditSql = "INSERT INTO inventory_movements (menu_item_id, quantity_change, reason, user_id) VALUES (?, ?, ?, ?)";
+        Connection conn = null;
+        try {
+            conn = DBConfig.getConnection();
+            conn.setAutoCommit(false);
+            try (PreparedStatement stmt = conn.prepareStatement(updateSql)) {
+                stmt.setInt(1, quantityChange);
+                stmt.setInt(2, menuItemId);
+                stmt.setInt(3, quantityChange);
+                if (stmt.executeUpdate() == 0) {
+                    throw new SQLException("Stock change refused: item missing or stock would go below zero");
+                }
+            }
+            recordMovement(conn, auditSql, menuItemId, quantityChange, reason, userId);
+            conn.commit();
+            return true;
+        } catch (SQLException e) {
+            rollbackQuietly(conn);
+            e.printStackTrace();
+            return false;
+        } finally {
+            closeQuietly(conn);
+        }
+    }
+
+    /** Writes one stock movement row inside an open transaction. Used by the order service too. */
+    public static void recordMovement(Connection conn, int menuItemId, int quantityChange, String reason, int userId)
+            throws SQLException {
+        recordMovement(conn,
+            "INSERT INTO inventory_movements (menu_item_id, quantity_change, reason, user_id) VALUES (?, ?, ?, ?)",
+            menuItemId, quantityChange, reason, userId);
+    }
+
+    private static void recordMovement(Connection conn, String sql, int menuItemId, int quantityChange,
+                                       String reason, int userId) throws SQLException {
+        try (PreparedStatement audit = conn.prepareStatement(sql)) {
+            audit.setInt(1, menuItemId);
+            audit.setInt(2, quantityChange);
+            audit.setString(3, reason);
+            audit.setInt(4, userId);
+            audit.executeUpdate();
+        }
+    }
+
+    private static void rollbackQuietly(Connection conn) {
+        if (conn == null) return;
+        try {
+            conn.rollback();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private static void closeQuietly(Connection conn) {
+        if (conn == null) return;
+        try {
+            conn.setAutoCommit(true);
+            conn.close();
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+    }
+
     public boolean updateStock(int menuItemId, int quantityChange) {
         String sql = "UPDATE menu_items SET stock_quantity = stock_quantity + ? WHERE id = ? AND stock_quantity + ? >= 0";
         

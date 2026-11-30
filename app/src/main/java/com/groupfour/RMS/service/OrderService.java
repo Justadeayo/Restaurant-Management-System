@@ -236,6 +236,7 @@ public class OrderService {
                             throw new SQLException("Insufficient stock");
                         }
                     }
+                    MenuItemDAO.recordMovement(conn, item.getMenuItemId(), -item.getQuantity(), "SALE", processedById);
                 }
             }
 

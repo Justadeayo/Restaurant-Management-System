@@ -2,6 +2,7 @@ package com.groupfour.RMS.ui.panels;
 
 import com.groupfour.RMS.dao.MenuItemDAO;
 import com.groupfour.RMS.model.MenuItem;
+import com.groupfour.RMS.service.AuthService;
 import com.groupfour.RMS.ui.theme.Theme;
 
 import javax.swing.*;
@@ -11,10 +12,12 @@ import java.util.List;
 
 public class InventoryPanel extends JPanel {
     private MenuItemDAO menuItemDAO;
+    private AuthService authService;
     private JTable inventoryTable;
     private DefaultTableModel tableModel;
     
-    public InventoryPanel() {
+    public InventoryPanel(AuthService authService) {
+        this.authService = authService;
         menuItemDAO = new MenuItemDAO();
         initComponents();
         loadInventory();
@@ -97,7 +100,8 @@ public class InventoryPanel extends JPanel {
                 return;
             }
             
-            if (menuItemDAO.updateStock(id, change)) {
+            String reason = choice == 0 ? "RESTOCK" : "CORRECTION";
+            if (menuItemDAO.adjustStock(id, change, reason, authService.getCurrentUser().getId())) {
                 JOptionPane.showMessageDialog(this, "Stock updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
                 loadInventory();
             } else {

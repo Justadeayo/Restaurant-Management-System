@@ -49,7 +49,7 @@ public class MainFrame extends JFrame {
         if (authService.isManager()) {
             addScreen("Dashboard", new DashboardPanel());
             addScreen("Menu Management", new MenuManagementPanel());
-            addScreen("Inventory", new InventoryPanel());
+            addScreen("Inventory", new InventoryPanel(authService));
             addScreen("Orders", new OrderHistoryPanel(authService));
             addScreen("Reports", new ReportsPanel());
             addScreen("User Management", new UserManagementPanel(authService));
