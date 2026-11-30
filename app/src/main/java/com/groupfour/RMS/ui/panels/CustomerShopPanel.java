@@ -120,8 +120,8 @@ public class CustomerShopPanel extends JPanel {
                     "Order placed", JOptionPane.INFORMATION_MESSAGE);
             addressField.setText("");
             loadItems();
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Order", JOptionPane.WARNING_MESSAGE);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Order", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

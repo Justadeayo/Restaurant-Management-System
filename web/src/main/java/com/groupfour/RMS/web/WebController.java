@@ -147,7 +147,7 @@ public class WebController {
             order.setDeliveryAddress(deliveryAddress);
             int orderId = orderService.createOrder(order, user);
             return "redirect:/orders/" + orderId;
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("items", menuItemDAO.getAvailableMenuItems());
             return "order-new";

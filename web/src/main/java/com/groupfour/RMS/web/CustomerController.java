@@ -83,7 +83,7 @@ public class CustomerController {
             int orderId = orderService.placeOrder(selected, null, deliveryAddress, Order.OrderType.REMOTE, customer);
             redirect.addFlashAttribute("placed", true);
             return "redirect:/my-orders/" + orderId;
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("items", menuItemDAO.getAvailableMenuItems());
             return "shop";
