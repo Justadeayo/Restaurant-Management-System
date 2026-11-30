@@ -3,6 +3,7 @@ package com.groupfour.RMS.ui;
 import com.groupfour.RMS.dao.UserDAO;
 import com.groupfour.RMS.service.AuthService;
 import com.groupfour.RMS.ui.panels.*;
+import com.groupfour.RMS.ui.theme.AppIcons;
 import com.groupfour.RMS.ui.theme.Theme;
 
 import javax.swing.*;
@@ -85,15 +86,26 @@ public class MainFrame extends JFrame {
 
     private void buildMenuBar() {
         JMenuBar menuBar = new JMenuBar();
+        // FlatLaf renders top-level menu text with the menu bar's foreground.
+        menuBar.setBackground(Theme.SURFACE);
+        menuBar.setForeground(Color.BLACK);
 
         JMenu accountMenu = new JMenu("Account");
-        JMenuItem logoutItem = new JMenuItem("Logout");
+        accountMenu.setFont(Theme.font(Font.PLAIN, 13));
+
+        JMenuItem logoutItem = new JMenuItem("Logout", AppIcons.LOGOUT);
+        logoutItem.setForeground(Color.BLACK);
+        logoutItem.setFont(Theme.font(Font.PLAIN, 13));
         logoutItem.addActionListener(e -> logout());
         accountMenu.add(logoutItem);
         menuBar.add(accountMenu);
 
         JMenu helpMenu = new JMenu("Help");
-        JMenuItem aboutItem = new JMenuItem("About RMS");
+        helpMenu.setFont(Theme.font(Font.PLAIN, 13));
+
+        JMenuItem aboutItem = new JMenuItem("About RMS", AppIcons.INFO);
+        aboutItem.setForeground(Color.BLACK);
+        aboutItem.setFont(Theme.font(Font.PLAIN, 13));
         aboutItem.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 "Restaurant Management System\nAcademic project — payments are simulated.",
                 "About", JOptionPane.INFORMATION_MESSAGE));
@@ -109,7 +121,7 @@ public class MainFrame extends JFrame {
         bar.setBackground(Theme.PRIMARY);
         bar.setBorder(new EmptyBorder(10, 16, 10, 16));
 
-        JLabel caption = new JLabel("🍽  RESTAURANT MANAGEMENT");
+        JLabel caption = new JLabel("RESTAURANT MANAGEMENT", AppIcons.UTENSILS, SwingConstants.LEFT);
         caption.setFont(Theme.font(Font.BOLD, 10));
         caption.setForeground(new Color(0xC9D6D1));
 
@@ -128,7 +140,10 @@ public class MainFrame extends JFrame {
         user.setFont(Theme.font(Font.PLAIN, 12));
         user.setForeground(new Color(0xC9D6D1));
 
-        menuButton = Theme.secondaryButton("Menu  ▾");
+        menuButton = Theme.secondaryButton("Menu");
+        menuButton.setIcon(AppIcons.CHEVRON_DOWN);
+        menuButton.setHorizontalTextPosition(SwingConstants.LEFT);
+        menuButton.setIconTextGap(6);
         menuButton.setFont(Theme.font(Font.BOLD, 13));
         menuButton.setBorder(new EmptyBorder(8, 16, 8, 16));
         menuButton.addActionListener(e -> buildMenu().show(menuButton, 0, menuButton.getHeight() + 4));
@@ -159,7 +174,10 @@ public class MainFrame extends JFrame {
 
         for (String name : screens) {
             boolean active = name.equals(currentScreen);
-            JMenuItem item = new JMenuItem((active ? "✓  " : "    ") + name);
+            JMenuItem item = new JMenuItem(name);
+            if (active) {
+                item.setIcon(AppIcons.CHECK);
+            }
             item.setFont(Theme.font(active ? Font.BOLD : Font.PLAIN, 14));
             item.setForeground(active ? Theme.PRIMARY : Theme.TEXT);
             item.setBackground(Theme.SURFACE);
@@ -169,7 +187,7 @@ public class MainFrame extends JFrame {
         }
 
         popup.addSeparator();
-        JMenuItem logoutItem = new JMenuItem("    Log out");
+        JMenuItem logoutItem = new JMenuItem("Log out", AppIcons.LOGOUT);
         logoutItem.setFont(Theme.font(Font.PLAIN, 14));
         logoutItem.setForeground(Theme.DANGER);
         logoutItem.setBackground(Theme.SURFACE);

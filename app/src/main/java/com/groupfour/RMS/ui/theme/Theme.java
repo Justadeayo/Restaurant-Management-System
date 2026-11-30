@@ -35,10 +35,31 @@ public final class Theme {
     public static final Color ROW_ALT        = new Color(0xF3F1EC);
 
     // ---- Typography ------------------------------------------------------
-    private static final String FONT_FAMILY = pickFont("Segoe UI", "Inter", "Roboto", "SansSerif");
+    /** The bundled Fira Mono Nerd Font family, or a system fallback. */
+    private static final String FONT_FAMILY =
+            AppFonts.family("Segoe UI", "Inter", "Roboto", "SansSerif");
 
     public static Font font(int style, int size) {
-        return new Font(FONT_FAMILY, style, size);
+        return AppFonts.font(style, size);
+    }
+
+    /**
+     * Font for text that may contain characters the bundled font lacks.
+     * Pass a representative sample (for example {@code "Total: ₦0.00"}); the
+     * normal font is used when it covers the sample, otherwise a fallback that
+     * can draw every character is chosen.
+     */
+    public static Font fontFor(String sample, int style, int size) {
+        return AppFonts.fontFor(sample, style, size);
+    }
+
+    /** Same as {@link #fontFor(String, int, int)}, keeping an existing font's style and size. */
+    public static Font fontFor(String sample, Font styleSource) {
+        return AppFonts.fontFor(sample, styleSource.getStyle(), styleSource.getSize());
+    }
+
+    public static String fontFamily() {
+        return FONT_FAMILY;
     }
 
     public static final Font TITLE    = font(Font.BOLD, 22);
@@ -48,19 +69,6 @@ public final class Theme {
     public static final Font BODY_BOLD = font(Font.BOLD, 13);
 
     private Theme() {
-    }
-
-    private static String pickFont(String... candidates) {
-        String[] available = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getAvailableFontFamilyNames();
-        for (String candidate : candidates) {
-            for (String name : available) {
-                if (name.equalsIgnoreCase(candidate)) {
-                    return name;
-                }
-            }
-        }
-        return Font.SANS_SERIF;
     }
 
     // ---- Global defaults -------------------------------------------------
@@ -117,12 +125,15 @@ public final class Theme {
         UIManager.put("TabbedPane.tabHeight", 38);
         UIManager.put("TabbedPane.showTabSeparators", true);
 
-        UIManager.put("MenuBar.background", PRIMARY);
-        UIManager.put("MenuBar.foreground", TEXT_ON_DARK);
-        UIManager.put("Menu.background", PRIMARY);
-        UIManager.put("Menu.foreground", TEXT_ON_DARK);
+        // FlatLaf paints top-level JMenu text with the JMenuBar foreground,
+        // so the bar itself must be styled (setting the JMenu is ignored).
+        UIManager.put("MenuBar.background", SURFACE);
+        UIManager.put("MenuBar.foreground", Color.BLACK);
+        UIManager.put("Menu.background", SURFACE);
+        UIManager.put("Menu.foreground", TEXT);
         UIManager.put("Menu.selectionBackground", PRIMARY_LIGHT);
         UIManager.put("Menu.selectionForeground", Color.WHITE);
+        UIManager.put("MenuItem.background", SURFACE);
         UIManager.put("MenuItem.foreground", TEXT);
 
         UIManager.put("ScrollBar.width", 12);
@@ -208,19 +219,27 @@ public final class Theme {
     }
 
     public static void styleTable(JTable table) {
+        styleTable(table, null);
+    }
+
+    /**
+     * Styles a table whose headers or cells may contain unusual characters.
+     * {@code sample} is checked for glyph coverage before the font is applied.
+     */
+    public static void styleTable(JTable table, String sample) {
         table.setRowHeight(28);
         table.setShowVerticalLines(false);
         table.setShowHorizontalLines(true);
         table.setGridColor(BORDER);
         table.setSelectionBackground(PRIMARY_LIGHT);
         table.setSelectionForeground(Color.WHITE);
-        table.setFont(BODY);
+        table.setFont(sample == null ? BODY : fontFor(sample, BODY));
         table.setFillsViewportHeight(true);
 
         JTableHeader header = table.getTableHeader();
         header.setBackground(PRIMARY);
         header.setForeground(TEXT_ON_DARK);
-        header.setFont(BODY_BOLD);
+        header.setFont(sample == null ? BODY_BOLD : fontFor(sample, BODY_BOLD));
         header.setPreferredSize(new Dimension(header.getPreferredSize().width, 32));
         header.setReorderingAllowed(false);
     }

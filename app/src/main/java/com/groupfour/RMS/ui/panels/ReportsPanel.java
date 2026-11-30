@@ -57,14 +57,14 @@ public class ReportsPanel extends JPanel {
         // Table
         tableModel = new DefaultTableModel();
         reportTable = new JTable(tableModel);
-        Theme.styleTable(reportTable);
+        Theme.styleTable(reportTable, "Total Sales (₦)");
         JScrollPane scrollPane = new JScrollPane(reportTable);
         Theme.styleScrollPane(scrollPane);
         add(scrollPane, BorderLayout.CENTER);
 
         // Summary
         summaryLabel = new JLabel(" ");
-        summaryLabel.setFont(Theme.BODY_BOLD);
+        summaryLabel.setFont(Theme.fontFor("Grand Total: ₦0.00", Theme.BODY_BOLD));
         summaryLabel.setForeground(Theme.PRIMARY);
         summaryLabel.setOpaque(true);
         summaryLabel.setBackground(Theme.SURFACE);

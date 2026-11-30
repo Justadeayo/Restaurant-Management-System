@@ -29,6 +29,13 @@ dependencies {
 
     // Modern Swing look and feel
     implementation libs.flatlaf
+
+    // SVG icons (FlatSVGIcon) and the renderer it uses
+    implementation libs.flatlaf.extras
+    implementation libs.jsvg
+
+    // Loading and resizing the bundled logo images
+    implementation 'net.coobird:thumbnailator:0.4.21'
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
