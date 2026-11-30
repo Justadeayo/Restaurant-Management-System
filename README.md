@@ -29,6 +29,12 @@ mysql -u root -p < database_schema.sql
 
 This creates the `restaurant_management` database, its tables, and a default manager account.
 
+If you already have an older database whose `orders` table has a `customer_name` column instead of `cashier_id`, upgrade it rather than recreating it:
+
+```
+mysql -u root -p < migrations/006_repair_legacy_orders.sql
+```
+
 ### 2. Configure the database connection
 
 Copy `.env.example` to `.env` in the project root, then set your MySQL details:

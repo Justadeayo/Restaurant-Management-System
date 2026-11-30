@@ -83,4 +83,4 @@ TC-11 needs a trigger that makes inserts into `payments` fail. Add it only to `r
 | `Unknown database 'rms_test'` | Run the `CREATE DATABASE` step again. |
 | `Database credentials missing` | Copy `.env.example` to `.env` in the project root and set `DB_URL`, `DB_USER` and `DB_PASSWORD`. |
 | Tests fail after a previous run | Drop and recreate `rms_test` to start clean, then repeat step 1. |
-| Upgrading an older database | Only if your database was made from an older schema: run migrations 003, 004 and 005 in order, against `restaurant_management`. |
+| Upgrading an older database | If `orders` still has `cashier_id`, run migrations 003, 004 and 005 in order against `restaurant_management`. If `orders` has `customer_name` and no `cashier_id`, it is from a much older schema: run `migrations/006_repair_legacy_orders.sql` once instead. |
