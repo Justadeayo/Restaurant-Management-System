@@ -56,6 +56,11 @@ public final class AppFonts {
             "FiraMono Nerd Font Mono", "FiraMonoNerdFontMono",
             "FiraMono Nerd Font Propo", "FiraMonoNerdFontPropo");
 
+    /** Families tried, in order, when the preferred font lacks a character. */
+    private static final List<String> COVERAGE_FALLBACKS = List.of(
+            "Segoe UI", "Arial", "Tahoma", "Noto Sans", "DejaVu Sans",
+            Font.DIALOG, Font.SANS_SERIF);
+
     private static boolean installed;
     private static String family;
     private static String fallbackFamily = Font.SANS_SERIF;
@@ -143,6 +148,50 @@ public final class AppFonts {
             return base.deriveFont((float) size);
         }
         return new Font(fallbackFamily, style, size);
+    }
+
+    /**
+     * Checks whether a font can actually draw every visible character in a
+     * string. Missing glyphs are what Swing paints as {@code ?} or a tofu box.
+     * Whitespace and control characters are ignored.
+     */
+    public static boolean canDisplay(Font font, String text) {
+        if (font == null || text == null || text.isEmpty()) {
+            return true;
+        }
+        return text.codePoints()
+                .filter(cp -> !Character.isWhitespace(cp) && !Character.isISOControl(cp))
+                .allMatch(font::canDisplay);
+    }
+
+    /**
+     * Returns the normal UI font when it can render {@code sample}; otherwise
+     * the first available font that can. This keeps the bundled typeface for
+     * ordinary text while covering characters it does not contain (for
+     * example the Naira sign, U+20A6).
+     */
+    public static Font fontFor(String sample, int style, int size) {
+        Font preferred = font(style, size);
+        if (canDisplay(preferred, sample)) {
+            return preferred;
+        }
+
+        for (String name : COVERAGE_FALLBACKS) {
+            Font candidate = new Font(name, style, size);
+            if (canDisplay(candidate, sample)) {
+                LOG.fine(() -> "Font " + preferred.getFamily() + " cannot render "
+                        + preview(sample) + "; using " + candidate.getFamily());
+                return candidate;
+            }
+        }
+
+        LOG.warning("No available font can render " + preview(sample));
+        return new Font(Font.DIALOG, style, size);
+    }
+
+    private static String preview(String text) {
+        String quoted = "\"" + text + "\"";
+        return quoted.length() <= 40 ? quoted : quoted.substring(0, 37) + "...\"";
     }
 
     /** True when at least one bundled font file was registered. */
