@@ -166,6 +166,89 @@ public class OrderService {
         }
     }
 
+    /**
+     * Manager only: cancels an order that has already been paid. The successful payment
+     * is marked CANCELLED, each line's stock goes back, and every change is written to the
+     * stock audit table. The whole operation commits or rolls back together (FR-33, BR-14).
+     * No money moves: payments are simulated (BR-08).
+     */
+    public void cancelPaidOrder(int orderId, String reason, User manager) {
+        if (!manager.isManager()) {
+            throw new IllegalArgumentException("Only the manager can cancel a paid order");
+        }
+        String clean = reason == null ? "" : reason.trim();
+        if (clean.isEmpty()) {
+            throw new IllegalArgumentException("Give a reason for cancelling the order");
+        }
+        if (clean.length() > 255) {
+            throw new IllegalArgumentException("The reason must be 255 characters or fewer");
+        }
+        Order order = orderDAO.getOrderById(orderId);
+        if (order == null) {
+            throw new IllegalArgumentException("Order not found");
+        }
+        if (order.getStatus() != Order.OrderStatus.PAID && order.getStatus() != Order.OrderStatus.COMPLETED) {
+            throw new IllegalArgumentException("Only a paid order can be cancelled this way");
+        }
+
+        Connection conn = null;
+        try {
+            conn = DBConfig.getConnection();
+            conn.setAutoCommit(false);
+
+            try (var stmt = conn.prepareStatement(
+                    "UPDATE payments SET status = 'CANCELLED' WHERE order_id = ? AND status = 'SUCCESSFUL'")) {
+                stmt.setInt(1, orderId);
+                if (stmt.executeUpdate() != 1) {
+                    throw new SQLException("Expected exactly one successful payment");
+                }
+            }
+
+            for (OrderItem item : order.getOrderItems()) {
+                if (item.getMenuItemId() == null) {
+                    continue;
+                }
+                try (var stmt = conn.prepareStatement("UPDATE menu_items SET stock_quantity = stock_quantity + ? WHERE id = ?")) {
+                    stmt.setInt(1, item.getQuantity());
+                    stmt.setInt(2, item.getMenuItemId());
+                    stmt.executeUpdate();
+                }
+                MenuItemDAO.recordMovement(conn, item.getMenuItemId(), item.getQuantity(), "CANCELLATION", manager.getId());
+            }
+
+            try (var stmt = conn.prepareStatement(
+                    "UPDATE orders SET status = 'CANCELLED', cancel_reason = ?, cancelled_at = NOW() WHERE id = ? AND status = ?")) {
+                stmt.setString(1, clean);
+                stmt.setInt(2, orderId);
+                stmt.setString(3, order.getStatus().name());
+                if (stmt.executeUpdate() == 0) {
+                    throw new SQLException("Order was changed by someone else");
+                }
+            }
+
+            conn.commit();
+        } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
+            e.printStackTrace();
+            throw new IllegalArgumentException("The order could not be cancelled. Nothing was changed.");
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
     public boolean processPayment(int orderId, Payment.PaymentMethod method, User processedBy) {
         if (!processedBy.isManager() && !processedBy.isCashier()) {
             throw new IllegalArgumentException("Only staff can record payments");

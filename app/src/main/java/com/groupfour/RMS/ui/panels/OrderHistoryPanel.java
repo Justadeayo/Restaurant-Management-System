@@ -172,6 +172,31 @@ public class OrderHistoryPanel extends JPanel {
             });
             actions.add(cancelButton);
         }
+        boolean paid = order.getStatus() == Order.OrderStatus.PAID || order.getStatus() == Order.OrderStatus.COMPLETED;
+        if (paid && authService.isManager()) {
+            JButton cancelPaidButton = Theme.dangerButton("Cancel paid order (manager, restores stock)");
+            cancelPaidButton.addActionListener(e -> {
+                String reason = JOptionPane.showInputDialog(dialog,
+                    "Reason for cancelling this paid order. Its stock will be put back:");
+                if (reason == null || reason.isBlank()) {
+                    return;
+                }
+                int confirm = JOptionPane.showConfirmDialog(dialog,
+                    "Cancel order #" + order.getId() + " and put its stock back?",
+                    "Confirm", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                if (confirm != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                try {
+                    orderService.cancelPaidOrder(order.getId(), reason, authService.getCurrentUser());
+                    dialog.dispose();
+                    loadOrders();
+                } catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(dialog, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            });
+            actions.add(cancelPaidButton);
+        }
         panel.add(actions, BorderLayout.SOUTH);
         return panel;
     }
