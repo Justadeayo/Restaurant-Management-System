@@ -43,6 +43,21 @@ public final class Theme {
         return AppFonts.font(style, size);
     }
 
+    /**
+     * Font for text that may contain characters the bundled font lacks.
+     * Pass a representative sample (for example {@code "Total: ₦0.00"}); the
+     * normal font is used when it covers the sample, otherwise a fallback that
+     * can draw every character is chosen.
+     */
+    public static Font fontFor(String sample, int style, int size) {
+        return AppFonts.fontFor(sample, style, size);
+    }
+
+    /** Same as {@link #fontFor(String, int, int)}, keeping an existing font's style and size. */
+    public static Font fontFor(String sample, Font styleSource) {
+        return AppFonts.fontFor(sample, styleSource.getStyle(), styleSource.getSize());
+    }
+
     public static String fontFamily() {
         return FONT_FAMILY;
     }
@@ -204,19 +219,27 @@ public final class Theme {
     }
 
     public static void styleTable(JTable table) {
+        styleTable(table, null);
+    }
+
+    /**
+     * Styles a table whose headers or cells may contain unusual characters.
+     * {@code sample} is checked for glyph coverage before the font is applied.
+     */
+    public static void styleTable(JTable table, String sample) {
         table.setRowHeight(28);
         table.setShowVerticalLines(false);
         table.setShowHorizontalLines(true);
         table.setGridColor(BORDER);
         table.setSelectionBackground(PRIMARY_LIGHT);
         table.setSelectionForeground(Color.WHITE);
-        table.setFont(BODY);
+        table.setFont(sample == null ? BODY : fontFor(sample, BODY));
         table.setFillsViewportHeight(true);
 
         JTableHeader header = table.getTableHeader();
         header.setBackground(PRIMARY);
         header.setForeground(TEXT_ON_DARK);
-        header.setFont(BODY_BOLD);
+        header.setFont(sample == null ? BODY_BOLD : fontFor(sample, BODY_BOLD));
         header.setPreferredSize(new Dimension(header.getPreferredSize().width, 32));
         header.setReorderingAllowed(false);
     }
