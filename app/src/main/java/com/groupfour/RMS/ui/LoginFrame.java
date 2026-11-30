@@ -1,11 +1,13 @@
 package com.groupfour.RMS.ui;
 
 import com.groupfour.RMS.service.AuthService;
+import com.groupfour.RMS.ui.theme.ImageResources;
 import com.groupfour.RMS.ui.theme.Theme;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.List;
 
 public class LoginFrame extends JFrame {
     private JTextField usernameField;
@@ -20,6 +22,10 @@ public class LoginFrame extends JFrame {
 
     private void initComponents() {
         setTitle("Restaurant Management System");
+        List<Image> icons = ImageResources.windowIcons();
+        if (!icons.isEmpty()) {
+            setIconImages(icons);
+        }
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(720, 440);
         setLocationRelativeTo(null);
@@ -46,7 +52,10 @@ public class LoginFrame extends JFrame {
         content.setOpaque(false);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
-        JLabel logo = new JLabel("\uD83C\uDF7D"); // fork & knife
+        ImageIcon logoImage = ImageResources.logo(96);
+        JLabel logo = logoImage != null
+                ? new JLabel(logoImage)
+                : new JLabel("\uD83C\uDF7D"); // fork & knife, until a logo is added
         logo.setFont(Theme.font(Font.PLAIN, 54));
         logo.setForeground(Theme.ACCENT);
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);

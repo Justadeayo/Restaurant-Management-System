@@ -29,6 +29,9 @@ dependencies {
 
     // Modern Swing look and feel
     implementation libs.flatlaf
+
+    // Loading and resizing the bundled logo images
+    implementation 'net.coobird:thumbnailator:0.4.21'
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
