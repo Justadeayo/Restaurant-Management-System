@@ -9,8 +9,12 @@ import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class OrderDAO {
+
+    private static final Logger LOG = Logger.getLogger(OrderDAO.class.getName());
     
     public int createOrder(Order order) {
         String sql = "INSERT INTO orders (cashier_id, total_amount, status, order_type, table_number, delivery_address, customer_id) VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -73,7 +77,7 @@ public class OrderDAO {
                     ex.printStackTrace();
                 }
             }
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Could not create order", e);
             return -1;
         } finally {
             try {

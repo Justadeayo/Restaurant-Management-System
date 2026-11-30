@@ -17,9 +17,14 @@ public class OrderService {
     private PaymentDAO paymentDAO;
 
     public OrderService() {
-        this.orderDAO = new OrderDAO();
-        this.menuItemDAO = new MenuItemDAO();
-        this.paymentDAO = new PaymentDAO();
+        this(new OrderDAO(), new MenuItemDAO(), new PaymentDAO());
+    }
+
+    // Kept package-private so tests can supply DAOs that simulate failures.
+    OrderService(OrderDAO orderDAO, MenuItemDAO menuItemDAO, PaymentDAO paymentDAO) {
+        this.orderDAO = orderDAO;
+        this.menuItemDAO = menuItemDAO;
+        this.paymentDAO = paymentDAO;
     }
 
     public int createOrder(Order order, User cashier) {
@@ -51,7 +56,14 @@ public class OrderService {
         }
 
         order.calculateTotal();
-        return orderDAO.createOrder(order);
+        int orderId = orderDAO.createOrder(order);
+        if (orderId <= 0) {
+            // The DAO returns -1 when the INSERT failed. Never hand that back
+            // to a UI: it would report "Order #-1 placed" as a success.
+            throw new IllegalStateException(
+                    "The order could not be saved. Check the database and try again.");
+        }
+        return orderId;
     }
 
     private void validateDestination(Order order) {
@@ -86,14 +98,13 @@ public class OrderService {
     // Dishes with no quantity, or that no longer exist, are skipped.
     public int placeOrder(java.util.Map<Integer, Integer> quantityByMenuItemId, String tableNumber,
                           String deliveryAddress, Order.OrderType orderType, User user) {
-        com.groupfour.RMS.dao.MenuItemDAO menuItemDAO = new com.groupfour.RMS.dao.MenuItemDAO();
         Order order = new Order();
         for (java.util.Map.Entry<Integer, Integer> entry : quantityByMenuItemId.entrySet()) {
             Integer quantity = entry.getValue();
             if (quantity == null || quantity <= 0) {
                 continue;
             }
-            com.groupfour.RMS.model.MenuItem item = menuItemDAO.getMenuItemById(entry.getKey());
+            MenuItem item = menuItemDAO.getMenuItemById(entry.getKey());
             if (item == null) {
                 continue;
             }
