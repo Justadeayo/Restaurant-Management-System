@@ -2,7 +2,7 @@
 echo Initializing Restaurant Management System Database...
 echo.
 
-REM Update config.properties with your MySQL credentials first
+REM Update .env with your MySQL credentials first
 mysql -u root -p < database_schema.sql
 
 echo.

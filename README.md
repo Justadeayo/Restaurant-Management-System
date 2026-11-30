@@ -31,15 +31,15 @@ This creates the `restaurant_management` database, its tables, and a default man
 
 ### 2. Configure the database connection
 
-Copy `config.properties.example` to `config.properties` in the project root, then set your MySQL details:
+Copy `.env.example` to `.env` in the project root, then set your MySQL details:
 
 ```
-db.url=jdbc:mysql://localhost:3306/restaurant_management
-db.user=root
-db.password=your_mysql_password
+DB_URL=jdbc:mysql://localhost:3306/restaurant_management
+DB_USER=root
+DB_PASSWORD=your_mysql_password
 ```
 
-`config.properties` is listed in `.gitignore`, so your password is never committed.
+`.env` is listed in `.gitignore`, so your password is never committed. Exporting a real environment variable with the same name overrides the value in the file, which is useful in CI. The file is found from the project root or the `app` folder; set `RMS_ENV_FILE` to an absolute path if you keep it somewhere else.
 
 ### 3. Build and run
 

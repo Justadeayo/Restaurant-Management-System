@@ -81,6 +81,6 @@ TC-11 needs a trigger that makes inserts into `payments` fail. Add it only to `r
 | Database cases show as skipped | The variables are not set in this terminal. Set them again and run Gradle from the same window. |
 | `Access denied` | Check `RMS_TEST_DB_USER` and `RMS_TEST_DB_PASSWORD`. |
 | `Unknown database 'rms_test'` | Run the `CREATE DATABASE` step again. |
-| `config.properties not found` | The desktop and web apps still need `config.properties` in the project root. Copy `config.properties.example` to get started. |
+| `Database credentials missing` | Copy `.env.example` to `.env` in the project root and set `DB_URL`, `DB_USER` and `DB_PASSWORD`. |
 | Tests fail after a previous run | Drop and recreate `rms_test` to start clean, then repeat step 1. |
 | Upgrading an older database | Only if your database was made from an older schema: run migrations 003, 004 and 005 in order, against `restaurant_management`. |
