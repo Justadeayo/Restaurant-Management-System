@@ -35,10 +35,16 @@ public final class Theme {
     public static final Color ROW_ALT        = new Color(0xF3F1EC);
 
     // ---- Typography ------------------------------------------------------
-    private static final String FONT_FAMILY = pickFont("Segoe UI", "Inter", "Roboto", "SansSerif");
+    /** The bundled Fira Mono Nerd Font family, or a system fallback. */
+    private static final String FONT_FAMILY =
+            AppFonts.family("Segoe UI", "Inter", "Roboto", "SansSerif");
 
     public static Font font(int style, int size) {
-        return new Font(FONT_FAMILY, style, size);
+        return AppFonts.font(style, size);
+    }
+
+    public static String fontFamily() {
+        return FONT_FAMILY;
     }
 
     public static final Font TITLE    = font(Font.BOLD, 22);
@@ -48,19 +54,6 @@ public final class Theme {
     public static final Font BODY_BOLD = font(Font.BOLD, 13);
 
     private Theme() {
-    }
-
-    private static String pickFont(String... candidates) {
-        String[] available = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getAvailableFontFamilyNames();
-        for (String candidate : candidates) {
-            for (String name : available) {
-                if (name.equalsIgnoreCase(candidate)) {
-                    return name;
-                }
-            }
-        }
-        return Font.SANS_SERIF;
     }
 
     // ---- Global defaults -------------------------------------------------
