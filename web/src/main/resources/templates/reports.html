@@ -10,6 +10,7 @@
 <div th:replace="~{layout :: nav}"></div>
 <div class="container">
   <h1 class="h4 mb-3">Sales report</h1>
+  <a class="btn btn-outline-secondary btn-sm mb-3" th:href="@{/manager/reports/export.csv(from=${from},to=${to})}">Export CSV</a>
   <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
 
   <form method="get" action="/manager/reports" class="row g-2 align-items-end mb-4">
