@@ -177,6 +177,8 @@ public class WebController {
         model.addAttribute("paid", paymentDAO.hasSuccessfulPayment(id));
         model.addAttribute("canPay", order.canBePaid());
         model.addAttribute("canCancel", order.canBeCancelled());
+        model.addAttribute("canCancelPaid", Sessions.manager(session) != null
+                && (order.getStatus() == Order.OrderStatus.PAID || order.getStatus() == Order.OrderStatus.COMPLETED));
         model.addAttribute("next", order.nextStatus());
         model.addAttribute("nextLabel", order.nextActionLabel());
         model.addAttribute("steps", order.progressSteps());
@@ -212,6 +214,24 @@ public class WebController {
         try {
             orderService.cancelOrder(id, reason, user);
             redirect.addFlashAttribute("message", "Order cancelled.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/orders/" + id;
+    }
+
+    @PostMapping("/orders/{id}/cancel-paid")
+    String cancelPaid(@PathVariable int id,
+                      @RequestParam(required = false) String reason,
+                      HttpSession session,
+                      RedirectAttributes redirect) {
+        User manager = Sessions.manager(session);
+        if (manager == null) {
+            return "redirect:/login";
+        }
+        try {
+            orderService.cancelPaidOrder(id, reason, manager);
+            redirect.addFlashAttribute("message", "Paid order cancelled and its stock restored.");
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }
