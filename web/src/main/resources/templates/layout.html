@@ -39,6 +39,9 @@
         <li class="nav-item" th:if="${session.user != null and session.user.role.name() == 'MANAGER'}">
           <a class="nav-link px-3 rounded" href="/manager/inventory">Inventory</a>
         </li>
+        <li class="nav-item" th:if="${session.user != null and (session.user.role.name() == 'MANAGER' or session.user.role.name() == 'CASHIER')}">
+          <a class="nav-link px-3 rounded" href="/tables">Tables</a>
+        </li>
         <li class="nav-item" th:if="${session.user != null and session.user.role.name() == 'MANAGER'}">
           <a class="nav-link px-3 rounded" href="/manager/reports">Reports</a>
         </li>
